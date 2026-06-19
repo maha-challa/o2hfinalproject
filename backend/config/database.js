@@ -31,9 +31,14 @@ if (process.env.NODE_ENV === 'test') {
   );
 } else {
   // Default to SQLite for easy evaluation out-of-the-box
+  // If running on Vercel serverless functions, write to the writable /tmp directory to avoid read-only filesystem crash
+  const sqliteStorage = process.env.VERCEL
+    ? '/tmp/database.sqlite'
+    : path.join(__dirname, '..', 'database.sqlite');
+
   sequelize = new Sequelize({
     dialect: 'sqlite',
-    storage: path.join(__dirname, '..', 'database.sqlite'),
+    storage: sqliteStorage,
     logging: false
   });
 }

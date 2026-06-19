@@ -4,12 +4,27 @@ require('dotenv').config();
 
 let sequelize;
 
+// Check if a database connection URL is provided (e.g., from a hosted database)
+const dbUrl = process.env.DATABASE_URL || process.env.MYSQL_URL;
+
 if (process.env.NODE_ENV === 'test') {
   // Use in-memory SQLite for testing to avoid side effects
   sequelize = new Sequelize({
     dialect: 'sqlite',
     storage: ':memory:',
     logging: false
+  });
+} else if (dbUrl) {
+  // Connection string support (e.g., mysql://user:pass@host:port/db)
+  const isPostgres = dbUrl.startsWith('postgres');
+  sequelize = new Sequelize(dbUrl, {
+    dialect: isPostgres ? 'postgres' : 'mysql',
+    logging: false,
+    dialectOptions: {
+      ssl: {
+        rejectUnauthorized: false // Crucial for connecting securely to hosted databases
+      }
+    }
   });
 } else if (process.env.DB_DIALECT === 'mysql') {
   sequelize = new Sequelize(
@@ -30,15 +45,14 @@ if (process.env.NODE_ENV === 'test') {
     }
   );
 } else {
-  // Default to SQLite for easy evaluation out-of-the-box
-  // If running on Vercel serverless functions, write to the writable /tmp directory to avoid read-only filesystem crash
-  const sqliteStorage = process.env.VERCEL
-    ? '/tmp/database.sqlite'
-    : path.join(__dirname, '..', 'database.sqlite');
-
+  // Default to SQLite for local development out-of-the-box.
+  // WARNING: SQLite requires native binaries (sqlite3) which are not supported on Vercel's serverless environment.
+  // For Vercel deployments, please configure a hosted MySQL/PostgreSQL database via DATABASE_URL.
   sequelize = new Sequelize({
     dialect: 'sqlite',
-    storage: sqliteStorage,
+    storage: process.env.VERCEL
+      ? '/tmp/database.sqlite'
+      : path.join(__dirname, '..', 'database.sqlite'),
     logging: false
   });
 }

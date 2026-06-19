@@ -47,14 +47,49 @@ if (process.env.NODE_ENV === 'test') {
 } else {
   // Default to SQLite for local development out-of-the-box.
   // WARNING: SQLite requires native binaries (sqlite3) which are not supported on Vercel's serverless environment.
-  // For Vercel deployments, please configure a hosted MySQL/PostgreSQL database via DATABASE_URL.
-  sequelize = new Sequelize({
-    dialect: 'sqlite',
-    storage: process.env.VERCEL
-      ? '/tmp/database.sqlite'
-      : path.join(__dirname, '..', 'database.sqlite'),
-    logging: false
-  });
+  // We wrap this in a try/catch. If it fails (e.g. on Vercel), we initialize a mock DB adapter to prevent boot crashes.
+  try {
+    sequelize = new Sequelize({
+      dialect: 'sqlite',
+      storage: process.env.VERCEL
+        ? '/tmp/database.sqlite'
+        : path.join(__dirname, '..', 'database.sqlite'),
+      logging: false
+    });
+  } catch (error) {
+    console.warn('SQLite dialect load failed. Activating Vercel database config placeholder...');
+    
+    class MockSequelize {
+      constructor() {
+        this.models = {};
+      }
+      define(modelName, attributes, options) {
+        const MockModel = class {
+          static associate() {}
+          static belongsTo() {}
+          static hasMany() {}
+          static findOne() { throw new Error('Database connection is not configured. Please set the DATABASE_URL or MYSQL_URL environment variable in your Vercel Project settings.'); }
+          static findByPk() { throw new Error('Database connection is not configured. Please set the DATABASE_URL or MYSQL_URL environment variable in your Vercel Project settings.'); }
+          static count() { throw new Error('Database connection is not configured. Please set the DATABASE_URL or MYSQL_URL environment variable in your Vercel Project settings.'); }
+          static create() { throw new Error('Database connection is not configured. Please set the DATABASE_URL or MYSQL_URL environment variable in your Vercel Project settings.'); }
+          static findAndCountAll() { throw new Error('Database connection is not configured. Please set the DATABASE_URL or MYSQL_URL environment variable in your Vercel Project settings.'); }
+        };
+        MockModel.prototype.save = function() { throw new Error('Database connection is not configured. Please set the DATABASE_URL or MYSQL_URL environment variable in your Vercel Project settings.'); };
+        MockModel.prototype.comparePassword = function() { return false; };
+        
+        this.models[modelName] = MockModel;
+        return MockModel;
+      }
+      authenticate() {
+        return Promise.reject(new Error('Database is not configured. Please set the DATABASE_URL or MYSQL_URL environment variable on Vercel.'));
+      }
+      sync() {
+        return Promise.resolve();
+      }
+    }
+    
+    sequelize = new MockSequelize();
+  }
 }
 
 module.exports = sequelize;

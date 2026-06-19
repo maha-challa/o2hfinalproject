@@ -1,0 +1,17 @@
+{
+  "name": "o2h-task-portal-root",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root configuration to install and run frontend and backend packages concurrently for o2h assessment",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "start": "concurrently \"node backend/server.js\" \"npm run start --prefix frontend\"",
+    "test": "npm test --prefix backend"
+  },
+  "dependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

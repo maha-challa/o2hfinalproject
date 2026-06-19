@@ -2,7 +2,7 @@ import React from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { authService } from '../services/api';
 
-const Navbar = ({ user, onLogout }) => {
+const Navbar = ({ user, onLogout, onToggleSidebar }) => {
   const { darkMode, toggleTheme } = useTheme();
 
   const handleLogoutClick = () => {
@@ -19,6 +19,18 @@ const Navbar = ({ user, onLogout }) => {
     <header className="navbar">
       <div className="navbar-inner">
         <div className="navbar-inner-left">
+          {/* Hamburger Menu Toggle Button (Visible on Mobile only) */}
+          {user && (
+            <button
+              className="menu-toggle-btn"
+              onClick={onToggleSidebar}
+              title="Open Navigation"
+              aria-label="Toggle navigation menu"
+            >
+              ☰
+            </button>
+          )}
+
           {/* Larkon-style Welcome & Mock Search bar */}
           <div className="mock-header-search">
             <span className="search-icon" style={{ zIndex: 1 }}>🔍</span>

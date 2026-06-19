@@ -1,24 +1,30 @@
 import React from 'react';
 import { authService } from '../services/api';
 
-const Sidebar = ({ currentPage, onNavigate, onLogout }) => {
+const Sidebar = ({ currentPage, onNavigate, onLogout, isOpen, onClose }) => {
   const handleLogoutClick = () => {
     authService.logout();
     onLogout();
+    if (onClose) onClose();
+  };
+
+  const handleNavClick = (page) => {
+    onNavigate(page);
+    if (onClose) onClose(); // Auto-close drawer on mobile nav select
   };
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
       <div className="sidebar-brand">
-        <span className="sidebar-logo">🛒</span>
-        <span className="sidebar-brand-name">Larkon Portal</span>
+        <span className="sidebar-logo">📋</span>
+        <span className="sidebar-brand-name">Task Manager</span>
       </div>
 
       <div className="sidebar-menu-label">General</div>
       <nav className="sidebar-nav">
         <button
           className={`sidebar-nav-item ${currentPage === 'dashboard' ? 'active' : ''}`}
-          onClick={() => onNavigate('dashboard')}
+          onClick={() => handleNavClick('dashboard')}
         >
           <span className="sidebar-icon">📊</span>
           <span>Dashboard</span>
@@ -26,7 +32,7 @@ const Sidebar = ({ currentPage, onNavigate, onLogout }) => {
 
         <button
           className={`sidebar-nav-item ${currentPage === 'add-task' ? 'active' : ''}`}
-          onClick={() => onNavigate('add-task')}
+          onClick={() => handleNavClick('add-task')}
         >
           <span className="sidebar-icon">➕</span>
           <span>Add Task</span>

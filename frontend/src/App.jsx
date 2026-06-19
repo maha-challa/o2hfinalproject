@@ -5,13 +5,16 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import AddTask from './pages/AddTask';
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { authService } from './services/api';
 
 function AppContent() {
   const [user, setUser] = useState(null);
   const [currentPage, setCurrentPage] = useState('login');
   const [initializing, setInitializing] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const { darkMode, toggleTheme } = useTheme();
 
   // Initialize and check user authentication status
   useEffect(() => {
@@ -91,18 +94,46 @@ function AppContent() {
 
   return (
     <div className="app-container">
+      {/* Floating Theme Switcher for Login/Register pages */}
+      {!user && (
+        <div className="auth-theme-toggle">
+          <button 
+            className="theme-toggle-btn" 
+            onClick={toggleTheme}
+            title={darkMode ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+          >
+            {darkMode ? '☀️' : '🌙'}
+          </button>
+        </div>
+      )}
+
       {user ? (
         <div className="portal-layout">
-          {/* Larkon Sidebar Layout */}
+          {/* Mobile Sidebar overlay backdrop */}
+          {sidebarOpen && (
+            <div 
+              className="sidebar-backdrop" 
+              onClick={() => setSidebarOpen(false)}
+              title="Close menu overlay"
+            ></div>
+          )}
+
+          {/* Sidebar Navigation */}
           <Sidebar
             currentPage={currentPage}
             onNavigate={setCurrentPage}
             onLogout={handleLogout}
+            isOpen={sidebarOpen}
+            onClose={() => setSidebarOpen(false)}
           />
           
           <div className="portal-body">
             {/* Top Navigation Bar Header */}
-            <Navbar user={user} onLogout={handleLogout} />
+            <Navbar 
+              user={user} 
+              onLogout={handleLogout}
+              onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+            />
             
             {/* Scrollable Content Workspace */}
             <main className="portal-content">
@@ -110,18 +141,18 @@ function AppContent() {
             </main>
 
             <footer className="portal-footer">
-              <p>&copy; {new Date().getFullYear()} Larkon Portal. All rights reserved.</p>
+              <p>&copy; {new Date().getFullYear()} Task Manager. All rights reserved.</p>
               <p style={{ fontSize: '0.78rem', marginTop: '0.2rem' }}>Designed with ❤️ for premium quality evaluation.</p>
             </footer>
           </div>
         </div>
       ) : (
-        /* Authenication screen centered in gradient theme */
+        /* Authentication screen centered in gradient theme */
         <main className="auth-layout">
           <div>
             <div className="auth-brand fade-in">
-              <span className="auth-brand-logo">🛒</span>
-              <span className="auth-brand-name">Larkon Portal</span>
+              <span className="auth-brand-logo">📋</span>
+              <span className="auth-brand-name">Task Manager</span>
             </div>
             {renderPage()}
           </div>

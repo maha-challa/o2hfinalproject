@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
+import Sidebar from './components/Sidebar';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
@@ -90,16 +91,42 @@ function AppContent() {
 
   return (
     <div className="app-container">
-      <Navbar user={user} onLogout={handleLogout} />
-      
-      <main className="main-content">
-        {renderPage()}
-      </main>
+      {user ? (
+        <div className="portal-layout">
+          {/* Larkon Sidebar Layout */}
+          <Sidebar
+            currentPage={currentPage}
+            onNavigate={setCurrentPage}
+            onLogout={handleLogout}
+          />
+          
+          <div className="portal-body">
+            {/* Top Navigation Bar Header */}
+            <Navbar user={user} onLogout={handleLogout} />
+            
+            {/* Scrollable Content Workspace */}
+            <main className="portal-content">
+              {renderPage()}
+            </main>
 
-      <footer className="footer">
-        <p>&copy; {new Date().getFullYear()} o2h Full Stack Assessment. All rights reserved.</p>
-        <p style={{ fontSize: '0.8rem', marginTop: '0.25rem' }}>Designed with ❤️ for premium quality evaluation.</p>
-      </footer>
+            <footer className="portal-footer">
+              <p>&copy; {new Date().getFullYear()} Larkon Portal. All rights reserved.</p>
+              <p style={{ fontSize: '0.78rem', marginTop: '0.2rem' }}>Designed with ❤️ for premium quality evaluation.</p>
+            </footer>
+          </div>
+        </div>
+      ) : (
+        /* Authenication screen centered in gradient theme */
+        <main className="auth-layout">
+          <div>
+            <div className="auth-brand fade-in">
+              <span className="auth-brand-logo">🛒</span>
+              <span className="auth-brand-name">Larkon Portal</span>
+            </div>
+            {renderPage()}
+          </div>
+        </main>
+      )}
     </div>
   );
 }

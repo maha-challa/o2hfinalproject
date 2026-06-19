@@ -2,7 +2,9 @@ import axios from 'axios';
 
 // Create Axios Instance
 const API = axios.create({
-  baseURL: '/api',
+  baseURL: window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? '/api'
+    : 'https://o2h-taskmanager-backend.vercel.app/api',
   headers: {
     'Content-Type': 'application/json'
   }
